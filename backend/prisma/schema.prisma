@@ -5,11 +5,46 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  order_code   String      @unique
+  order_type   String      // "SINGLE" | "SNACKBOX" | "MIXED"
+  total_amount Int
+  dp_amount    Int         @default(0)
+  pickup_date  DateTime
+  notes        String?
+  created_at   DateTime    @default(now())
+
+  items        OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(cuid())
+  order_id         String
+  item_group_id    String? // Pengelompok isi per paket snack box (untuk analisis kombinasi DS)
+  product_id       String
+  product_name     String
+  category         String
+  is_snackbox_item Boolean @default(false)
+  box_count        Int?
+  quantity         Int
+  unit_price       Int
+  subtotal         Int
+
+  order Order @relation(fields: [order_id], references: [id], onDelete: Cascade)
+
+  @@index([order_id])
+  @@index([category])
+  @@map("order_items")
 }
