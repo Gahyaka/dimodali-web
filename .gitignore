@@ -5,4 +5,7 @@ node_modules
 .gemini/
 .impeccable/
 
+*.docx
+*.xlsx
+
 /generated/prisma
