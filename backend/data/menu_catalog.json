@@ -1,0 +1,93 @@
+[
+  {
+    "id": "BOL-001",
+    "name": "Bolen Pisang Cokelat Keju",
+    "category": "Bolen",
+    "price": 4500,
+    "description": "Pastry renyah isi pisang manis, cokelat lumer, dan keju gurih.",
+    "shelf_life": "3 hari suhu ruang, 7 hari kulkas",
+    "is_available_today": true,
+    "min_lead_time_days": 0,
+    "is_snackbox_eligible": true,
+    "is_favorite": true,
+    "image_url": ""
+  },
+  {
+    "id": "PIZ-001",
+    "name": "Pizza Mini Sosis Keju",
+    "category": "Pizza Mini",
+    "price": 6000,
+    "description": "Roti empuk panggang dengan saus tomat, sosis, dan keju.",
+    "shelf_life": "2 hari suhu ruang, 5 hari kulkas",
+    "is_available_today": true,
+    "min_lead_time_days": 0,
+    "is_snackbox_eligible": true,
+    "is_favorite": true,
+    "image_url": ""
+  },
+  {
+    "id": "ROT-001",
+    "name": "Roti Manis Cokelat",
+    "category": "Roti Manis",
+    "price": 4500,
+    "description": "Roti manis lembut dengan isian selai cokelat pekat.",
+    "shelf_life": "3 hari suhu ruang",
+    "is_available_today": true,
+    "min_lead_time_days": 0,
+    "is_snackbox_eligible": true,
+    "is_favorite": true,
+    "image_url": ""
+  },
+  {
+    "id": "ROT-002",
+    "name": "Roti Manis Keju",
+    "category": "Roti Manis",
+    "price": 4000,
+    "description": "Roti manis klasik dengan parutan keju gurih di atasnya.",
+    "shelf_life": "3 hari suhu ruang",
+    "is_available_today": true,
+    "min_lead_time_days": 0,
+    "is_snackbox_eligible": true,
+    "is_favorite": false,
+    "image_url": ""
+  },
+  {
+    "id": "DON-001",
+    "name": "Donat Gula Halus",
+    "category": "Donat",
+    "price": 3500,
+    "description": "Donat kentang empuk dengan taburan gula halus klasik.",
+    "shelf_life": "2 hari suhu ruang",
+    "is_available_today": true,
+    "min_lead_time_days": 0,
+    "is_snackbox_eligible": true,
+    "is_favorite": false,
+    "image_url": ""
+  },
+  {
+    "id": "ROT-003",
+    "name": "Roti Sosis Panggang",
+    "category": "Roti Manis",
+    "price": 5500,
+    "description": "Roti gurih dengan sosis ayam utuh dan saus mayones.",
+    "shelf_life": "2 hari suhu ruang",
+    "is_available_today": false,
+    "min_lead_time_days": 1,
+    "is_snackbox_eligible": true,
+    "is_favorite": false,
+    "image_url": ""
+  },
+  {
+    "id": "DRK-001",
+    "name": "Air Mineral Cup 220ml",
+    "category": "Minuman",
+    "price": 1000,
+    "description": "Air mineral kemasan gelas pelengkap paket snack box acara.",
+    "shelf_life": "6 bulan",
+    "is_available_today": true,
+    "min_lead_time_days": 1,
+    "is_snackbox_eligible": true,
+    "is_favorite": false,
+    "image_url": ""
+  }
+]

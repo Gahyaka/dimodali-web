@@ -1,0 +1,38 @@
+[
+  {
+    "package_id": "REC-01",
+    "title": "Paket Snack Box Hemat 10k — Pilihan A",
+    "reason": "Kombinasi resmi terlaris untuk pengajian dan arisan (kue basah + roti manis).",
+    "category_tag": "Hemat 10k",
+    "estimated_price_per_box": 10000,
+    "includes_packaging": true,
+    "item_ids": ["SNK-036", "SNK-037", "ROT-018"]
+  },
+  {
+    "package_id": "REC-02",
+    "title": "Paket Snack Box Hemat 10k — Pilihan C",
+    "reason": "Isian lengkap 4 item (gurih, manis, kue soes vla, dan kletikan) sesuai budget Rp10.000.",
+    "category_tag": "Isian Lengkap",
+    "estimated_price_per_box": 10000,
+    "includes_packaging": true,
+    "item_ids": ["SNK-036", "SNK-039", "SNK-037", "SNK-040"]
+  },
+  {
+    "package_id": "REC-03",
+    "title": "Paket Rapat Favorit — Manis & Gurih",
+    "reason": "Perpaduan Roti Piscok dengan Kue Soes Vla dan Tahu Bakso untuk acara rapat.",
+    "category_tag": "Rekomendasi Rapat",
+    "estimated_price_per_box": 11500,
+    "includes_packaging": true,
+    "item_ids": ["ROT-011", "SNK-039", "SNK-038"]
+  },
+  {
+    "package_id": "REC-04",
+    "title": "Paket Spesial Acara — Hero Karipap & Abon",
+    "reason": "Menghadirkan Hero Product Karipap DimoDali dipadukan Roti Abon premium dan Lemper Ayam.",
+    "category_tag": "Premium 15k",
+    "estimated_price_per_box": 15000,
+    "includes_packaging": true,
+    "item_ids": ["KUE-033", "ROT-013", "SNK-036"]
+  }
+]
