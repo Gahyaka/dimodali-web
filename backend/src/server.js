@@ -7,8 +7,11 @@ const rateLimit = require("express-rate-limit");
 
 const prisma = require("./lib/prisma");
 const { sendSuccess, sendError } = require("./utils/response");
+const { startAiKeepAlive } = require("./services/aiClient");
 const productsRouter = require("./routes/products");
 const ordersRouter = require("./routes/orders");
+const chatRouter = require("./routes/chat");
+const authRouter = require("./routes/auth");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +22,7 @@ app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
     methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 app.use(express.json({ limit: "100kb" }));
@@ -57,11 +61,13 @@ app.get("/api/v1/health", async (req, res) => {
   }
 });
 
-// Routes milikmu (Katalog & Checkout Orders)
+// Routes Katalog & Checkout Orders
 app.use("/api/v1/products", productsRouter);
 app.use("/api/v1/orders", ordersRouter);
 
-// TODO (Rekan FS): mount '/api/v1/chat' & '/api/v1/auth' di sini nanti
+// Routes Chatbot AI & Autentikasi Owner
+app.use("/api/v1/chat", chatRouter);
+app.use("/api/v1/auth", authRouter);
 
 // 404 Handler (Express 5 compatible: tanpa '*')
 app.use((req, res) => {
@@ -116,4 +122,5 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`DimoDali backend running on http://localhost:${PORT}/api/v1`);
+  startAiKeepAlive();
 });

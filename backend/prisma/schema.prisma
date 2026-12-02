@@ -48,3 +48,18 @@ model OrderItem {
   @@index([category])
   @@map("order_items")
 }
+
+model ChatLog {
+  id              String   @id @default(cuid())
+  session_id      String
+  user_message    String
+  bot_reply       String
+  detected_intent String   @default("unknown")
+  confidence      Float    @default(0)
+  is_fallback     Boolean  @default(false)
+  created_at      DateTime @default(now())
+
+  @@index([session_id])
+  @@index([detected_intent])
+  @@map("chat_logs")
+}

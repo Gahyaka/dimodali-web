@@ -11,7 +11,10 @@ export const apiClient = axios.create({
   },
 });
 
-export function getApiErrorMessage(err, fallback = "Terjadi kesalahan. Silakan coba lagi.") {
+export function getApiErrorMessage(
+  err,
+  fallback = "Terjadi kesalahan. Silakan coba lagi.",
+) {
   if (err?.response?.data?.error?.message) {
     return err.response.data.error.message;
   }
@@ -36,5 +39,23 @@ export async function fetchSnackboxRecommendations() {
 
 export async function createOrder(payload) {
   const response = await apiClient.post("/orders", payload);
+  return response.data.data;
+}
+
+export async function postChatMessage(payload) {
+  // Timeout 35 detik untuk mengakomodasi batas 30 detik cold start FastAPI di Render
+  const response = await apiClient.post("/chat", payload, { timeout: 35000 });
+  return response.data.data;
+}
+
+export async function loginOwner(payload) {
+  const response = await apiClient.post("/auth/login", payload);
+  return response.data.data;
+}
+
+export async function fetchOwnerMe(token) {
+  const response = await apiClient.get("/auth/me", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   return response.data.data;
 }

@@ -28,10 +28,9 @@ function loadCatalogData() {
 
     const normalizedCatalog = catalog.map((item) => ({
       ...item,
-      image_url:
-        formatDriveImageUrl(item.photo_drive_url) ||
-        item.image_local_path ||
-        "",
+      image_url: item.photo_drive_url
+        ? item.image_local_path || formatDriveImageUrl(item.photo_drive_url)
+        : formatDriveImageUrl(item.photo_drive_url) || "",
     }));
 
     return {

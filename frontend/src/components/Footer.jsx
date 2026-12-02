@@ -1,106 +1,171 @@
 import { Link } from "react-router-dom";
-import { Clock, ExternalLink, MapPin } from "lucide-react";
+import { STORE, waLink } from "../config/store";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto bg-footer text-footer-text">
-      <div className="mx-auto max-w-[1288px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="min-w-0 space-y-3 md:col-span-6">
-            <h3 className="text-xl font-bold text-white">DimoDali</h3>
-            <p className="max-w-md text-sm leading-relaxed text-footer-text/90">
-              Roti, snack, dan snack box buatan rumahan untuk kebutuhan harian,
-              rapat, pengajian, arisan, hingga hantaran spesial.
-            </p>
-            <div className="pt-2 space-y-1.5 text-xs text-footer-text/80">
-              <p className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-caramel mt-0.5" />
-                <span>
-                  Sidomulyo, Sendangrejo, Kec. Minggir, Kabupaten Sleman, DI
-                  Yogyakarta
-                </span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Clock className="h-4 w-4 shrink-0 text-caramel" />
-                <span>Setiap hari (Senin – Minggu) pukul 07.00 – 19.00 WIB</span>
-              </p>
+    <footer className="mt-auto bg-[#382720] text-[#DBCCBF]">
+      <div className="mx-auto max-w-[1312px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Kolom 1: Brand Lockup */}
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            <div className="flex items-center gap-3.5">
+              <img
+                src={STORE.logoUrl}
+                alt="Logo Toko Roti DimoDali"
+                className="h-12 w-12 shrink-0 rounded-full border border-white/15 object-cover"
+              />
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">
+                  {STORE.name}
+                </h3>
+                <p className="text-xs text-[#C7B3A3]">
+                  Est. {STORE.estYear} • Minggir, Sleman, Yogyakarta
+                </p>
+              </div>
             </div>
+            <p className="max-w-sm text-xs leading-relaxed text-[#D4C3B4]">
+              Aneka roti manis, mille crepes, pizza homemade, cake hantaran, dan
+              paket snack box mulai Rp10.000/box. Dipanggang hangat setiap hari.
+            </p>
           </div>
 
-          <div className="min-w-0 space-y-3 md:col-span-3">
-            <h4 className="text-sm font-semibold text-white">Navigasi</h4>
-            <ul className="space-y-2 text-sm">
+          {/* Kolom 2: Navigasi */}
+          <div className="min-w-0 space-y-3 lg:col-span-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              Navigasi
+            </h4>
+            <ul className="space-y-2 text-xs text-[#D4C3B4]">
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
+                <Link to="/" className="transition-colors hover:text-white">
                   Beranda
                 </Link>
               </li>
               <li>
-                <Link to="/menu" className="hover:text-white transition-colors">
-                  Katalog Menu
+                <a
+                  href="/#produk-unggulan"
+                  className="transition-colors hover:text-white"
+                >
+                  Produk Unggulan
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#tentang"
+                  className="transition-colors hover:text-white"
+                >
+                  Tentang Kami
+                </a>
+              </li>
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Katalog Produk
                 </Link>
               </li>
               <li>
                 <Link
                   to="/snack-box"
-                  className="hover:text-white transition-colors"
+                  className="transition-colors hover:text-white"
                 >
-                  Custom Snack Box
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/rincian-pesanan"
-                  className="hover:text-white transition-colors"
-                >
-                  Rincian Pesanan
+                  Paket Snack Box
                 </Link>
               </li>
               <li>
                 <Link
                   to="/chat-ai"
-                  className="hover:text-white transition-colors"
+                  className="transition-colors hover:text-white"
                 >
-                  Chat AI
+                  DimoDali AI
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/#lokasi"
+                  className="transition-colors hover:text-white"
+                >
+                  Lokasi Toko
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Kolom 3: Kategori Menu */}
+          <div className="min-w-0 space-y-3 lg:col-span-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              Kategori Menu
+            </h4>
+            <ul className="space-y-2 text-xs text-[#D4C3B4]">
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Kue &amp; Dessert (12)
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Roti Manis &amp; Pastry (18)
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Roti Tawar (3)
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Pizza &amp; Savory
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="transition-colors hover:text-white">
+                  Gorengan &amp; Basah
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/snack-box"
+                  className="transition-colors hover:text-white"
+                >
+                  Paket Snack Box
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="min-w-0 space-y-3 md:col-span-3">
-            <h4 className="text-sm font-semibold text-white">Kontak & Lokasi</h4>
-            <ul className="space-y-2 text-sm">
+          {/* Kolom 4: Kontak & Pesan */}
+          <div className="min-w-0 space-y-3 lg:col-span-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              Kontak &amp; Pesan
+            </h4>
+            <ul className="space-y-2 text-xs text-[#D4C3B4]">
               <li>
                 <a
-                  href="https://maps.app.goo.gl/4z3buDS4FJ5o3escA"
+                  href={waLink()}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                  className="transition-colors hover:text-white"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-caramel" />
-                  Google Maps Toko
+                  WA: {STORE.displayWa}
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.instagram.com/dimodalibakery/"
+                  href={STORE.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                  className="transition-colors hover:text-white"
                 >
-                  <ExternalLink className="h-3.5 w-3.5 text-caramel" />
-                  @dimodalibakery
+                  IG: {STORE.instagramHandle}
                 </a>
               </li>
-              <li className="pt-2 text-xs text-footer-text/70">
-                Pembayaran: Tunai, QRIS, Transfer Bank (DP PO)
-              </li>
+              <li>Buka: {STORE.operatingHours}</li>
+              <li>Sidomulyo, Sendangrejo</li>
+              <li>Minggir, Sleman, DIY</li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-6 text-xs text-footer-text/70">
-          © 2026 Toko Roti DimoDali — Minggir, Sleman, Yogyakarta.
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-[11px] text-[#B8A393] sm:flex-row sm:items-center">
+          <p>© 2026 Toko Roti DimoDali. Seluruh hak cipta dilindungi.</p>
+          <p>Pembayaran: Tunai • QRIS • Transfer Bank</p>
         </div>
       </div>
     </footer>

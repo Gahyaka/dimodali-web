@@ -1,41 +1,99 @@
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Package, ShoppingBag, Sparkles } from "lucide-react";
+import ChatWindow from "../components/chat/ChatWindow";
+import { waLink } from "../config/store";
+import useChatSession from "../hooks/useChatSession";
+
+const QUICK_PROMPTS = [
+  "Rekomendasi snack box 40 orang budget Rp10.000",
+  "Apa saja menu best seller untuk hantaran?",
+  "Kapan batas waktu PO dan aturan DP?",
+  "Menu roti favorit untuk bekal sekolah anak?",
+];
 
 export default function ChatAiPage() {
+  const { messages, isSending, send, clearConversation } = useChatSession();
+
   return (
-    <div className="min-h-[65vh] bg-cream">
-      <section className="mx-auto max-w-[1288px] px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-xl rounded-2xl border border-border-warm bg-white p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cream-soft text-brown">
-            <MessageCircle className="h-6 w-6" />
-          </div>
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-caramel-deep">
-            DIMODALI ASSISTANT
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-espresso">
-            Halaman Chat AI (Dalam Integrasi)
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            Komponen asisten rekomendasi menu AI sedang diintegrasikan bersama
-            microservice FastAPI oleh rekan tim. Sementara itu, kamu bisa
-            langsung menjelajahi katalog atau meracik paket snack box.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/menu"
-              className="rounded-xl bg-brown px-5 py-2.5 text-xs font-semibold text-white hover:bg-brown-dark"
-            >
-              Ke Katalog Menu
-            </Link>
-            <Link
-              to="/snack-box"
-              className="rounded-xl border border-brown bg-white px-5 py-2.5 text-xs font-semibold text-brown hover:bg-cream-soft"
-            >
-              Ke Custom Snack Box
-            </Link>
+    <div className="bg-[#FFF8EE] py-8 sm:py-12">
+      <div className="mx-auto max-w-[1312px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Panel Kiri: Intro & Pertanyaan Cepat (Desktop & Ringkasan Mobile) */}
+          <aside className="rounded-3xl border border-border-warm bg-white p-5 shadow-2xs sm:p-6 lg:col-span-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE7D6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A4B22]">
+              <Sparkles className="h-3 w-3" />
+              <span>ASISTEN VIRTUAL DIMODALI</span>
+            </span>
+
+            <h1 className="mt-3 text-2xl font-bold text-[#2B2219] sm:text-[28px]">
+              Tanya DimoDali AI
+            </h1>
+            <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+              Bantu rekomendasikan menu dari katalog produk resmi, hitung estimasi
+              snack box sesuai budget, cek daya simpan roti, dan aturan
+              Pre-Order secara instan.
+            </p>
+
+            {/* Daftar Contoh Pertanyaan Cepat (Desktop) */}
+            <div className="mt-5 hidden lg:block">
+              <p className="text-xs font-bold text-espresso">
+                Contoh Pertanyaan Cepat:
+              </p>
+              <div className="mt-2.5 flex flex-col gap-2">
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => send(prompt)}
+                    className="rounded-xl border border-border-warm bg-[#FFF8EE] px-3.5 py-2.5 text-left text-xs font-medium leading-snug text-brown transition-all hover:border-brown/50 hover:bg-[#F7EBDB] disabled:opacity-50"
+                  >
+                    “{prompt}”
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Pintasan Aksi Cepat */}
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-border-warm/80 pt-4">
+              <Link
+                to="/menu"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-warm bg-cream-soft px-3 py-2 text-xs font-semibold text-brown transition-colors hover:bg-[#F7EBDB]"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>Katalog Produk</span>
+              </Link>
+              <Link
+                to="/snack-box"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-warm bg-cream-soft px-3 py-2 text-xs font-semibold text-brown transition-colors hover:bg-[#F7EBDB]"
+              >
+                <Package className="h-3.5 w-3.5" />
+                <span>Simulator Box</span>
+              </Link>
+              <a
+                href={waLink()}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#507C5B]/30 bg-[#E3F2E8] px-3 py-2 text-xs font-semibold text-[#2E6F47] transition-colors hover:bg-[#D2EAD9]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Chat Admin WA</span>
+              </a>
+            </div>
+          </aside>
+
+          {/* Panel Kanan: Area Percakapan */}
+          <div className="lg:col-span-8">
+            <ChatWindow
+              messages={messages}
+              isSending={isSending}
+              onSend={send}
+              onClear={clearConversation}
+              quickPrompts={QUICK_PROMPTS}
+            />
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
