@@ -10,6 +10,7 @@ import {
   Truck,
 } from "lucide-react";
 import ProductImage from "../components/ProductImage";
+import TestimonialSection from "../components/TestimonialSection";
 import { STORE, isStoreOpenWib, waLink } from "../config/store";
 import { useCart } from "../context/useCart";
 import { fetchProducts } from "../services/api";
@@ -408,6 +409,9 @@ export default function HomePage() {
           </aside>
         </div>
       </section>
+
+      {/* 03B — TESTIMONI PELANGGAN & KLASIFIKASI SENTIMEN AI */}
+      <TestimonialSection />
 
       {/* 04 — LOKASI & KONTAK */}
       <section

@@ -59,3 +59,13 @@ export async function fetchOwnerMe(token) {
   });
   return response.data.data;
 }
+
+export async function fetchReviews(params = {}) {
+  const response = await apiClient.get("/reviews", { params });
+  return response.data.data;
+}
+
+export async function submitReview(payload) {
+  const response = await apiClient.post("/reviews", payload);
+  return response.data.data;
+}

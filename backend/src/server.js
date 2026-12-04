@@ -12,6 +12,7 @@ const productsRouter = require("./routes/products");
 const ordersRouter = require("./routes/orders");
 const chatRouter = require("./routes/chat");
 const authRouter = require("./routes/auth");
+const reviewsRouter = require("./routes/reviews");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -65,9 +66,10 @@ app.get("/api/v1/health", async (req, res) => {
 app.use("/api/v1/products", productsRouter);
 app.use("/api/v1/orders", ordersRouter);
 
-// Routes Chatbot AI & Autentikasi Owner
+// Routes Chatbot AI, Ulasan Sentimen & Autentikasi Owner
 app.use("/api/v1/chat", chatRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/reviews", reviewsRouter);
 
 // 404 Handler (Express 5 compatible: tanpa '*')
 app.use((req, res) => {

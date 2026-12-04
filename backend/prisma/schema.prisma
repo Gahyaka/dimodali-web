@@ -63,3 +63,21 @@ model ChatLog {
   @@index([detected_intent])
   @@map("chat_logs")
 }
+
+model StoreReview {
+  id                      String   @id @default(cuid())
+  customer_name           String   @default("Pelanggan DimoDali")
+  review_text             String
+  sentiment_label         String?  // "positif" | "negatif" | null (saat 503 / AE belum aktif)
+  sentiment_confidence    Float?
+  sentiment_probabilities Json?
+  source                  String   @default("WEB") // "WEB" | "SEED_DATASET"
+  is_visible              Boolean  @default(true)
+  created_at              DateTime @default(now())
+
+  @@index([is_visible, sentiment_label])
+  @@index([created_at(sort: Desc)])
+  @@map("store_reviews")
+}
+
+
