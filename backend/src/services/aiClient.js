@@ -5,7 +5,7 @@ const AI_SERVICE_BASE_URL =
 const AI_SERVICE_TIMEOUT_MS =
   Number(process.env.AI_SERVICE_TIMEOUT_MS) || 30000;
 const AI_SENTIMENT_TIMEOUT_MS =
-  Number(process.env.AI_SENTIMENT_TIMEOUT_MS) || 12000;
+  Number(process.env.AI_SENTIMENT_TIMEOUT_MS) || 30000;
 
 const aiServiceClient = axios.create({
   baseURL: AI_SERVICE_BASE_URL,

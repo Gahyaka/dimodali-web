@@ -66,6 +66,7 @@ export async function fetchReviews(params = {}) {
 }
 
 export async function submitReview(payload) {
-  const response = await apiClient.post("/reviews", payload);
+  // Timeout 35 detik agar sinkron dengan batas 30 detik cold start FastAPI di Render
+  const response = await apiClient.post("/reviews", payload, { timeout: 35000 });
   return response.data.data;
 }
