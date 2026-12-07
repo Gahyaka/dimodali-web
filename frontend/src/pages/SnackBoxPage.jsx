@@ -998,6 +998,7 @@ export default function SnackBoxPage() {
                         <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
                           <ProductImage
                             src={item.image_url}
+                            fallbackSrc={item.fallback_image_url}
                             alt={item.name}
                             label={item.category}
                             className="h-14 w-14 shrink-0 sm:h-20 sm:w-24"
@@ -1699,6 +1700,7 @@ export default function SnackBoxPage() {
                       <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
                         <ProductImage
                           src={item.image_url}
+                          fallbackSrc={item.fallback_image_url}
                           alt={item.name}
                           label={item.category}
                           className="h-14 w-14 shrink-0 sm:h-20 sm:w-24"

@@ -37,6 +37,7 @@ function ProductCard({ product, onAdd }) {
         <div className="relative h-20 w-20 shrink-0 sm:mb-4 sm:h-48 sm:w-full">
           <ProductImage
             src={product.image_url}
+            fallbackSrc={product.fallback_image_url}
             alt={product.name}
             label={product.category}
             className="h-full w-full"

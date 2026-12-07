@@ -276,6 +276,7 @@ export default function HomePage() {
                   <div className="h-32 w-full sm:h-44">
                     <ProductImage
                       src={product.image_url}
+                      fallbackSrc={product.fallback_image_url}
                       alt={product.name}
                       label={product.display_category || product.category}
                       className="h-full w-full !rounded-none !border-0"

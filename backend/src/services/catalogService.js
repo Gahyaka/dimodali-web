@@ -2,10 +2,23 @@ const fs = require("fs");
 const path = require("path");
 
 const CATALOG_PATH = path.join(__dirname, "../../menu_catalog.json");
+const FRONTEND_PUBLIC_DIR = path.join(__dirname, "../../../frontend/public");
 const DS_RECOMMENDATIONS_PATH = path.join(
   __dirname,
   "../../data/snackbox_recommendations.json",
 );
+
+function resolveLocalImagePath(imageLocalPath) {
+  if (!imageLocalPath || typeof imageLocalPath !== "string") return "";
+  // Jika monorepo (folder frontend/public tersedia), pastikan filenya benar-benar ada di disk
+  if (fs.existsSync(FRONTEND_PUBLIC_DIR)) {
+    const cleanRel = imageLocalPath.replace(/^\/+/, "");
+    const absPath = path.join(FRONTEND_PUBLIC_DIR, cleanRel);
+    return fs.existsSync(absPath) ? imageLocalPath : "";
+  }
+  // Pada container backend-only (mis. Railway), teruskan path lokal dan andalkan fallback Drive di frontend
+  return imageLocalPath;
+}
 
 function formatDriveImageUrl(driveUrl) {
   if (!driveUrl || typeof driveUrl !== "string") return "";
@@ -26,12 +39,15 @@ function loadCatalogData() {
       throw new Error("Struktur catalog pada menu_catalog.json tidak valid.");
     }
 
-    const normalizedCatalog = catalog.map((item) => ({
-      ...item,
-      image_url: item.photo_drive_url
-        ? item.image_local_path || formatDriveImageUrl(item.photo_drive_url)
-        : formatDriveImageUrl(item.photo_drive_url) || "",
-    }));
+    const normalizedCatalog = catalog.map((item) => {
+      const localUrl = resolveLocalImagePath(item.image_local_path);
+      const driveUrl = formatDriveImageUrl(item.photo_drive_url) || "";
+      return {
+        ...item,
+        image_url: localUrl || driveUrl || "",
+        fallback_image_url: localUrl && driveUrl ? driveUrl : "",
+      };
+    });
 
     return {
       store_name: parsed.store_name || "Toko Roti DimoDali",

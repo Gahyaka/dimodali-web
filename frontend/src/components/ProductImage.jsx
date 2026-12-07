@@ -3,14 +3,23 @@ import { Croissant } from "lucide-react";
 
 export default function ProductImage({
   src,
+  fallbackSrc = "",
   alt,
   label = "DimoDali",
   className = "h-44 w-full",
   compact = false,
 }) {
-  const [failed, setFailed] = useState(false);
+  const candidates = [src, fallbackSrc].filter(
+    (val, idx, arr) => Boolean(val) && arr.indexOf(val) === idx,
+  );
+  const candidatesKey = candidates.join("|");
+  const [failedState, setFailedState] = useState({ key: "", index: -1 });
 
-  if (!src || failed) {
+  const failedIndex =
+    failedState.key === candidatesKey ? failedState.index : -1;
+  const activeSrc = candidates[failedIndex + 1] || "";
+
+  if (!activeSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center rounded-xl border border-border-warm/70 bg-[radial-gradient(circle_at_top,_var(--color-cream-soft)_0%,_var(--color-cream-muted)_100%)] text-brown select-none ${className}`}
@@ -34,12 +43,14 @@ export default function ProductImage({
 
   return (
     <img
-      src={src}
+      src={activeSrc}
       alt={alt}
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() =>
+        setFailedState({ key: candidatesKey, index: failedIndex + 1 })
+      }
       className={`rounded-xl border border-border-warm/60 bg-cream-muted object-cover ${className}`}
     />
   );
