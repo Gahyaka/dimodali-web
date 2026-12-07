@@ -438,16 +438,18 @@ export default function MenuPage() {
             </h3>
             <ul className="mt-3 divide-y divide-brown/10 text-xs leading-relaxed text-brown">
               <li className="pb-2.5">
-                <strong>Satuan &amp; Hantaran:</strong> Pesan minimal H-1
-                sebelum jadwal ambil di toko.
+                <strong>Roti Besar &amp; Box Hantaran:</strong> Tanpa minimal
+                order (bisa pesan 1 item/box; box roti manis maks. 10 pcs/box),
+                PO minimal H-1 sebelum pengambilan/pengiriman.
               </li>
               <li className="py-2.5">
-                <strong>Custom Snack Box:</strong> Minimal 20 box, PO minimal
-                H-3 sebelum acara (dus Rp1.000/box).
+                <strong>Snack Box (Ukuran Kecil):</strong> Minimal 20 box, PO
+                minimal H-3 sebelum acara (Paket Standar Rp10.000 pilihan
+                A/B/C atau Custom + dus Rp1.000/box).
               </li>
               <li className="pt-2.5">
-                <strong>DP 50%:</strong> Berlaku untuk total pesanan mulai
-                Rp1.000.000 saat konfirmasi admin.
+                <strong>DP 50%:</strong> Wajib untuk setiap pemesanan dengan
+                total transaksi minimal Rp1.000.000.
               </li>
             </ul>
           </div>

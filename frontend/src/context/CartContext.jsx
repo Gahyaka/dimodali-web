@@ -11,14 +11,17 @@ const STORAGE_KEY = "dimodali_cart_v1";
 function loadInitialCart() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { singleItems: [], snackBoxes: [] };
+    if (!raw) return { singleItems: [], snackBoxes: [], hantaranBoxes: [] };
     const parsed = JSON.parse(raw);
     return {
       singleItems: Array.isArray(parsed.singleItems) ? parsed.singleItems : [],
       snackBoxes: Array.isArray(parsed.snackBoxes) ? parsed.snackBoxes : [],
+      hantaranBoxes: Array.isArray(parsed.hantaranBoxes)
+        ? parsed.hantaranBoxes
+        : [],
     };
   } catch {
-    return { singleItems: [], snackBoxes: [] };
+    return { singleItems: [], snackBoxes: [], hantaranBoxes: [] };
   }
 }
 
@@ -26,18 +29,19 @@ export function CartProvider({ children }) {
   const initial = useMemo(() => loadInitialCart(), []);
   const [singleItems, setSingleItems] = useState(initial.singleItems);
   const [snackBoxes, setSnackBoxes] = useState(initial.snackBoxes);
+  const [hantaranBoxes, setHantaranBoxes] = useState(initial.hantaranBoxes);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ singleItems, snackBoxes }),
+        JSON.stringify({ singleItems, snackBoxes, hantaranBoxes }),
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [singleItems, snackBoxes]);
+  }, [singleItems, snackBoxes, hantaranBoxes]);
 
   const showToast = useCallback((message, type = "success") => {
     setToast({ id: Date.now(), message, type });
@@ -136,9 +140,39 @@ export function CartProvider({ children }) {
     [showToast],
   );
 
+  const addHantaranBox = useCallback(
+    (boxConfig) => {
+      const id = `HB-${Date.now()}`;
+      setHantaranBoxes((prev) => [...prev, { id, ...boxConfig }]);
+      showToast(
+        `${boxConfig.title || "Box Hantaran Roti Manis"} (${boxConfig.boxCount} box) ditambahkan ke pesanan.`,
+      );
+    },
+    [showToast],
+  );
+
+  const updateHantaranBoxCount = useCallback((boxId, nextCount) => {
+    setHantaranBoxes((prev) =>
+      prev.map((box) => {
+        if (box.id !== boxId) return box;
+        const clamped = Math.max(1, Math.min(1000, nextCount));
+        return { ...box, boxCount: clamped };
+      }),
+    );
+  }, []);
+
+  const removeHantaranBox = useCallback(
+    (boxId) => {
+      setHantaranBoxes((prev) => prev.filter((box) => box.id !== boxId));
+      showToast("Box hantaran dihapus dari rincian pesanan.", "info");
+    },
+    [showToast],
+  );
+
   const clearCart = useCallback(() => {
     setSingleItems([]);
     setSnackBoxes([]);
+    setHantaranBoxes([]);
   }, []);
 
   const totals = useMemo(() => {
@@ -150,12 +184,21 @@ export function CartProvider({ children }) {
       (sum, box) => sum + box.costPerBox * box.boxCount,
       0,
     );
-    const grandTotal = singleItemsTotal + snackBoxesTotal;
+    const hantaranBoxesTotal = hantaranBoxes.reduce(
+      (sum, box) => sum + box.costPerBox * box.boxCount,
+      0,
+    );
+    const grandTotal = singleItemsTotal + snackBoxesTotal + hantaranBoxesTotal;
     const dpAmount = grandTotal >= 1000000 ? Math.round(grandTotal * 0.5) : 0;
 
     let requiredPoDays = 1;
     for (const item of singleItems) {
       requiredPoDays = Math.max(requiredPoDays, item.poDays || 1);
+    }
+    for (const box of hantaranBoxes) {
+      for (const c of box.contents) {
+        requiredPoDays = Math.max(requiredPoDays, c.poDays || 1);
+      }
     }
     if (snackBoxes.length > 0) {
       requiredPoDays = Math.max(requiredPoDays, 3);
@@ -170,27 +213,32 @@ export function CartProvider({ children }) {
     const earliestPickupDate = addDaysToYmd(todayWib, requiredPoDays);
 
     return {
-      cartCount: singleItems.length + snackBoxes.length,
+      cartCount: singleItems.length + snackBoxes.length + hantaranBoxes.length,
       singleItemsTotal,
       snackBoxesTotal,
+      hantaranBoxesTotal,
       grandTotal,
       dpAmount,
       requiredPoDays,
       todayWib,
       earliestPickupDate,
     };
-  }, [singleItems, snackBoxes]);
+  }, [singleItems, snackBoxes, hantaranBoxes]);
 
   const value = useMemo(
     () => ({
       singleItems,
       snackBoxes,
+      hantaranBoxes,
       addSingleItem,
       updateSingleQty,
       removeSingleItem,
       addSnackBox,
       updateSnackBoxCount,
       removeSnackBox,
+      addHantaranBox,
+      updateHantaranBoxCount,
+      removeHantaranBox,
       clearCart,
       toast,
       showToast,
@@ -200,12 +248,16 @@ export function CartProvider({ children }) {
     [
       singleItems,
       snackBoxes,
+      hantaranBoxes,
       addSingleItem,
       updateSingleQty,
       removeSingleItem,
       addSnackBox,
       updateSnackBoxCount,
       removeSnackBox,
+      addHantaranBox,
+      updateHantaranBoxCount,
+      removeHantaranBox,
       clearCart,
       toast,
       showToast,

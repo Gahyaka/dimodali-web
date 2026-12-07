@@ -35,6 +35,22 @@ const snackBoxSchema = z.object({
     .min(1, "Pilih minimal 1 isi snack box"),
 });
 
+const hantaranBoxSchema = z.object({
+  box_count: z
+    .number()
+    .int()
+    .min(1, "Minimal 1 box hantaran")
+    .max(1000, "Maksimal 1000 box"),
+  items: z
+    .array(
+      z.object({
+        item_id: z.string().min(1),
+        qty_per_box: z.number().int().min(1).max(10),
+      }),
+    )
+    .min(1, "Pilih minimal 1 varian roti untuk box hantaran"),
+});
+
 const createOrderSchema = z
   .object({
     pickup_date: z
@@ -47,12 +63,16 @@ const createOrderSchema = z
       .default(""),
     single_items: z.array(singleItemSchema).optional().default([]),
     snack_boxes: z.array(snackBoxSchema).optional().default([]),
+    hantaran_boxes: z.array(hantaranBoxSchema).optional().default([]),
   })
   .refine(
-    (data) => data.single_items.length > 0 || data.snack_boxes.length > 0,
+    (data) =>
+      data.single_items.length > 0 ||
+      data.snack_boxes.length > 0 ||
+      data.hantaran_boxes.length > 0,
     {
       message:
-        "Keranjang masih kosong. Pilih minimal 1 produk atau paket snack box.",
+        "Keranjang masih kosong. Pilih minimal 1 produk, box hantaran, atau paket snack box.",
     },
   );
 
@@ -109,6 +129,7 @@ function buildWhatsappMessage({
   dpAmount,
   singleItems,
   snackBoxes,
+  hantaranBoxes = [],
   notes,
 }) {
   const lines = [
@@ -125,6 +146,20 @@ function buildWhatsappMessage({
         `- ${item.product_name}: ${item.quantity} ${item.unit_label} x ${formatRupiah(item.unit_price)} = ${formatRupiah(item.subtotal)}`,
       );
     }
+    lines.push("");
+  }
+
+  if (hantaranBoxes.length > 0) {
+    lines.push("*Pesanan Box Hantaran Roti Manis (Maks. 10 pcs/box):*");
+    hantaranBoxes.forEach((box, idx) => {
+      const isiList = box.contents
+        .map((c) => `${c.product_name} (${c.qty_per_box}x)`)
+        .join(", ");
+      lines.push(
+        `- Box Hantaran #${idx + 1}: *${box.box_count} box* (${box.total_pcs_per_box} pcs/box, ${formatRupiah(box.cost_per_box)}/box) = ${formatRupiah(box.total_cost)}`,
+      );
+      lines.push(`  Isi per box: ${isiList}`);
+    });
     lines.push("");
   }
 
@@ -168,7 +203,13 @@ router.post("/", async (req, res, next) => {
       );
     }
 
-    const { pickup_date, notes, single_items, snack_boxes } = parsed.data;
+    const {
+      pickup_date,
+      notes,
+      single_items,
+      snack_boxes,
+      hantaran_boxes,
+    } = parsed.data;
     const productMap = getProductMap();
     const orderRules = getOrderRules();
 
@@ -178,8 +219,11 @@ router.post("/", async (req, res, next) => {
     const dbItems = [];
     const waSingleItems = [];
     const waSnackBoxes = [];
+    const waHantaranBoxes = [];
     let totalAmount = 0;
     let requiredPoDays = 1; // Minimal global PO H-1
+    let hasSnackboxInSingleItems = false;
+    let hasRegularInSingleItems = false;
 
     // 1. Proses item satuan & paket jadi
     for (const reqItem of single_items) {
@@ -213,6 +257,11 @@ router.post("/", async (req, res, next) => {
       }
 
       requiredPoDays = Math.max(requiredPoDays, product.po_days || 1);
+      if (product.category === "Paket Snack Box") {
+        hasSnackboxInSingleItems = true;
+      } else {
+        hasRegularInSingleItems = true;
+      }
 
       const { unitPrice, unitLabel } = resolveOrderPricing(
         product,
@@ -295,6 +344,11 @@ router.post("/", async (req, res, next) => {
         }
 
         requiredPoDays = Math.max(requiredPoDays, product.po_days || 1);
+      if (product.category === "Paket Snack Box") {
+        hasSnackboxInSingleItems = true;
+      } else {
+        hasRegularInSingleItems = true;
+      }
 
         const itemCostPerBox = product.price_per_unit * content.qty_per_box;
         itemsCostPerBox += itemCostPerBox;
@@ -357,6 +411,93 @@ router.post("/", async (req, res, next) => {
       });
     }
 
+    // 2B. Proses Box Hantaran Roti Manis (min 1 box, maksimal 10 pcs/box, PO min H-1)
+    for (let i = 0; i < hantaran_boxes.length; i += 1) {
+      const box = hantaran_boxes[i];
+      const totalPcsPerBox = box.items.reduce(
+        (sum, item) => sum + item.qty_per_box,
+        0,
+      );
+
+      if (totalPcsPerBox < 1 || totalPcsPerBox > 10) {
+        return sendError(
+          res,
+          400,
+          "HANTARAN_MAX_ITEMS_EXCEEDED",
+          `Box Hantaran #${i + 1} maksimal berisi 10 pcs per box (saat ini ${totalPcsPerBox} pcs).`,
+        );
+      }
+
+      const groupId = `HB-${i + 1}`;
+      let costPerBox = 0;
+      const contents = [];
+
+      for (const content of box.items) {
+        const product = productMap.get(content.item_id);
+        if (!product) {
+          return sendError(
+            res,
+            400,
+            "PRODUCT_NOT_FOUND",
+            `Item box hantaran "${content.item_id}" tidak ditemukan di katalog.`,
+          );
+        }
+        if (product.is_available === false) {
+          return sendError(
+            res,
+            400,
+            "ITEM_UNAVAILABLE",
+            `Item "${product.name}" sedang tidak tersedia.`,
+          );
+        }
+        if (
+          product.category !== "Roti Manis dan Pastry" ||
+          !product.is_snackbox_eligible
+        ) {
+          return sendError(
+            res,
+            400,
+            "ITEM_NOT_ELIGIBLE",
+            `Produk "${product.name}" bukan varian roti manis satuan untuk Box Hantaran.`,
+          );
+        }
+
+        requiredPoDays = Math.max(requiredPoDays, product.po_days || 1);
+        costPerBox += product.price_per_unit * content.qty_per_box;
+
+        const totalQtySold = content.qty_per_box * box.box_count;
+        const subtotal = product.price_per_unit * totalQtySold;
+
+        dbItems.push({
+          item_group_id: groupId,
+          product_id: product.item_id,
+          product_name: product.name,
+          category: product.category,
+          is_snackbox_item: false,
+          box_count: box.box_count,
+          quantity: totalQtySold,
+          unit_price: product.price_per_unit,
+          subtotal,
+        });
+
+        contents.push({
+          product_name: product.name,
+          qty_per_box: content.qty_per_box,
+        });
+      }
+
+      const boxTotalCost = costPerBox * box.box_count;
+      totalAmount += boxTotalCost;
+
+      waHantaranBoxes.push({
+        box_count: box.box_count,
+        total_pcs_per_box: totalPcsPerBox,
+        cost_per_box: costPerBox,
+        total_cost: boxTotalCost,
+        contents,
+      });
+    }
+
     // 3. Validasi tanggal pengambilan sesuai aturan PO (H-1 atau H-3 jika ada Snack Box / kue basah)
     const todayWib = getTodayWibString();
     const earliestPickupDate = addDaysToYmd(todayWib, requiredPoDays);
@@ -380,10 +521,13 @@ router.post("/", async (req, res, next) => {
       );
     }
 
+    const hasSnackboxOrder = snack_boxes.length > 0 || hasSnackboxInSingleItems;
+    const hasRegularOrder =
+      hasRegularInSingleItems || hantaran_boxes.length > 0;
     const orderType =
-      single_items.length > 0 && snack_boxes.length > 0
+      hasRegularOrder && hasSnackboxOrder
         ? "MIXED"
-        : snack_boxes.length > 0
+        : hasSnackboxOrder
           ? "SNACKBOX"
           : "SINGLE";
 
@@ -417,6 +561,7 @@ router.post("/", async (req, res, next) => {
       dpAmount,
       singleItems: waSingleItems,
       snackBoxes: waSnackBoxes,
+      hantaranBoxes: waHantaranBoxes,
       notes,
     });
     const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;

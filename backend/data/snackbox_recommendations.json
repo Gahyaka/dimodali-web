@@ -1,18 +1,18 @@
 [
   {
     "package_id": "REC-01",
-    "title": "Paket Snack Box Hemat 10k — Pilihan A",
-    "reason": "Kombinasi resmi terlaris untuk pengajian dan arisan (kue basah + roti manis).",
-    "category_tag": "Hemat 10k",
+    "title": "Paket Hemat 10k — Pilihan A",
+    "reason": "Kombinasi resmi Paket Standar A untuk pengajian dan arisan (kue basah + roti manis).",
+    "category_tag": "Standar 10k",
     "estimated_price_per_box": 10000,
     "includes_packaging": true,
     "item_ids": ["SNK-036", "SNK-037", "ROT-018"]
   },
   {
     "package_id": "REC-02",
-    "title": "Paket Snack Box Hemat 10k — Pilihan C",
-    "reason": "Isian lengkap 4 item (gurih, manis, kue soes vla, dan kletikan) sesuai budget Rp10.000.",
-    "category_tag": "Isian Lengkap",
+    "title": "Paket Hemat 10k — Pilihan C",
+    "reason": "Kombinasi resmi Paket Standar C dengan 4 item lengkap sesuai budget Rp10.000.",
+    "category_tag": "Standar 10k",
     "estimated_price_per_box": 10000,
     "includes_packaging": true,
     "item_ids": ["SNK-036", "SNK-039", "SNK-037", "SNK-040"]

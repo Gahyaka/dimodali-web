@@ -27,6 +27,7 @@ function ConfirmOrderDialog({
   submitting,
   singleCount,
   snackBoxCount,
+  hantaranBoxCount = 0,
   pickupDate,
   notes,
   grandTotal,
@@ -102,9 +103,13 @@ function ConfirmOrderDialog({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-muted">Ringkasan Item</span>
             <span className="font-semibold text-espresso">
-              {singleCount > 0 ? `${singleCount} menu satuan` : ""}
-              {singleCount > 0 && snackBoxCount > 0 ? " · " : ""}
-              {snackBoxCount > 0 ? `${snackBoxCount} paket snack box` : ""}
+              {[
+                singleCount > 0 ? `${singleCount} menu satuan` : "",
+                hantaranBoxCount > 0 ? `${hantaranBoxCount} box hantaran` : "",
+                snackBoxCount > 0 ? `${snackBoxCount} paket snack box` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </div>
 
@@ -178,13 +183,17 @@ export default function RincianPesananPage() {
   const {
     singleItems,
     snackBoxes,
+    hantaranBoxes,
     updateSingleQty,
     removeSingleItem,
     updateSnackBoxCount,
     removeSnackBox,
+    updateHantaranBoxCount,
+    removeHantaranBox,
     clearCart,
     singleItemsTotal,
     snackBoxesTotal,
+    hantaranBoxesTotal,
     grandTotal,
     dpAmount,
     requiredPoDays,
@@ -203,7 +212,10 @@ export default function RincianPesananPage() {
   const pickupDate = customPickupDate ?? earliestPickupDate;
   const setPickupDate = (value) => setCustomPickupDate(value);
 
-  const isEmpty = singleItems.length === 0 && snackBoxes.length === 0;
+  const isEmpty =
+    singleItems.length === 0 &&
+    snackBoxes.length === 0 &&
+    hantaranBoxes.length === 0;
 
   const dateError = useMemo(() => {
     if (!pickupDate || !/^\d{4}-\d{2}-\d{2}$/.test(pickupDate)) {
@@ -236,10 +248,20 @@ export default function RincianPesananPage() {
       notes,
       singleItems,
       snackBoxes,
+      hantaranBoxes,
       totalAmount: grandTotal,
       dpAmount,
     });
-  }, [receipt, pickupDate, notes, singleItems, snackBoxes, grandTotal, dpAmount]);
+  }, [
+    receipt,
+    pickupDate,
+    notes,
+    singleItems,
+    snackBoxes,
+    hantaranBoxes,
+    grandTotal,
+    dpAmount,
+  ]);
 
   const handleCheckout = async () => {
     if (isEmpty || dateError || submitting) return;
@@ -257,6 +279,13 @@ export default function RincianPesananPage() {
         snack_boxes: snackBoxes.map((box) => ({
           box_count: box.boxCount,
           budget_per_box: box.budgetPerBox || null,
+          items: box.contents.map((c) => ({
+            item_id: c.item_id,
+            qty_per_box: c.qtyPerBox,
+          })),
+        })),
+        hantaran_boxes: hantaranBoxes.map((box) => ({
+          box_count: box.boxCount,
           items: box.contents.map((c) => ({
             item_id: c.item_id,
             qty_per_box: c.qtyPerBox,
@@ -467,7 +496,8 @@ export default function RincianPesananPage() {
                       Daftar Pesanan
                     </h2>
                     <span className="text-xs font-medium text-muted">
-                      {singleItems.length} menu satuan · {snackBoxes.length}{" "}
+                      {singleItems.length} menu satuan ·{" "}
+                      {hantaranBoxes.length} box hantaran · {snackBoxes.length}{" "}
                       paket snack box
                     </span>
                   </div>
@@ -532,6 +562,76 @@ export default function RincianPesananPage() {
 
                           <span className="min-w-[88px] text-right text-sm font-bold tabular-nums text-espresso">
                             {formatRupiah(item.unitPrice * item.quantity)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* Hantaran Boxes */}
+                    {hantaranBoxes.map((box, index) => (
+                      <div
+                        key={box.id}
+                        className="flex flex-col gap-3 bg-cream/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-bold text-espresso">
+                              {box.title || `Box Hantaran #${index + 1}`} (
+                              {box.boxCount} box)
+                            </p>
+                            <span className="rounded-full bg-[#FFE7D6] px-2 py-0.5 text-xs font-semibold text-[#8A4B22]">
+                              Box Hantaran · H-1
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-brown">
+                            Isi ({box.totalPcsPerBox}/10 pcs per box):{" "}
+                            {box.contents
+                              .map((c) => `${c.name} (${c.qtyPerBox}x)`)
+                              .join(", ")}{" "}
+                            ({formatRupiah(box.costPerBox)}/box)
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                          <div className="inline-flex items-center rounded-xl border border-border-warm bg-white p-0.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateHantaranBoxCount(box.id, box.boxCount - 1)
+                              }
+                              disabled={box.boxCount <= 1}
+                              aria-label={`Kurangi jumlah ${box.title || `Box Hantaran #${index + 1}`}`}
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-bold text-brown transition-colors hover:bg-cream-muted disabled:opacity-35"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-[54px] text-center text-xs font-semibold tabular-nums text-espresso">
+                              {box.boxCount} box
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateHantaranBoxCount(box.id, box.boxCount + 1)
+                              }
+                              aria-label={`Tambah jumlah ${box.title || `Box Hantaran #${index + 1}`}`}
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-bold text-brown transition-colors hover:bg-cream-muted"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => removeHantaranBox(box.id)}
+                            aria-label={`Hapus ${box.title || `Box Hantaran #${index + 1}`}`}
+                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2.5 text-xs font-medium text-danger hover:bg-danger-bg hover:underline"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Hapus</span>
+                          </button>
+
+                          <span className="min-w-[88px] text-right text-sm font-bold tabular-nums text-espresso">
+                            {formatRupiah(box.costPerBox * box.boxCount)}
                           </span>
                         </div>
                       </div>
@@ -652,6 +752,15 @@ export default function RincianPesananPage() {
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="min-w-0 text-muted">
+                        Box Hantaran ({hantaranBoxes.length} paket)
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-espresso">
+                        {formatRupiah(hantaranBoxesTotal)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 text-muted">
                         Custom Snack Box ({snackBoxes.length} paket incl. dus)
                       </span>
                       <span className="shrink-0 font-semibold tabular-nums text-espresso">
@@ -765,6 +874,7 @@ export default function RincianPesananPage() {
         submitting={submitting}
         singleCount={singleItems.length}
         snackBoxCount={snackBoxes.length}
+        hantaranBoxCount={hantaranBoxes.length}
         pickupDate={pickupDate}
         notes={notes}
         grandTotal={grandTotal}

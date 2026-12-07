@@ -62,6 +62,7 @@ export function buildPreviewWhatsappMessage({
   notes,
   singleItems,
   snackBoxes,
+  hantaranBoxes = [],
   totalAmount,
   dpAmount,
 }) {
@@ -80,6 +81,21 @@ export function buildPreviewWhatsappMessage({
         `- ${item.name}: ${item.quantity} ${item.unitLabel} x ${formatRupiah(item.unitPrice)} = ${formatRupiah(subtotal)}`,
       );
     }
+    lines.push("");
+  }
+
+  if (hantaranBoxes.length > 0) {
+    lines.push("*Pesanan Box Hantaran Roti Manis (Maks. 10 pcs/box):*");
+    hantaranBoxes.forEach((box, idx) => {
+      const isiList = box.contents
+        .map((c) => `${c.name} (${c.qtyPerBox}x)`)
+        .join(", ");
+      const boxTotal = box.costPerBox * box.boxCount;
+      lines.push(
+        `- Box Hantaran #${idx + 1}: *${box.boxCount} box* (${box.totalPcsPerBox} pcs/box, ${formatRupiah(box.costPerBox)}/box) = ${formatRupiah(boxTotal)}`,
+      );
+      lines.push(`  Isi per box: ${isiList}`);
+    });
     lines.push("");
   }
 
