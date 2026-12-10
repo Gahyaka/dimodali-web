@@ -29,9 +29,10 @@ const chatRequestSchema = z.object({
 });
 
 function getAdminWhatsappNumber() {
-  return (
-    process.env.ADMIN_WHATSAPP_NUMBER || "6285946404733"
+  const digits = (
+    process.env.ADMIN_WHATSAPP_NUMBER || "6285235234052"
   ).replace(/\D/g, "");
+  return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
 }
 
 function buildWaRedirectUrl(
@@ -46,11 +47,19 @@ function normalizeAction(action) {
     return null;
   }
   const rawUrl = String(action.url || "");
-  const isCleanUrl =
-    rawUrl.startsWith("https://wa.me/") && !rawUrl.includes("XXX");
+  const waNumber = getAdminWhatsappNumber();
+  if (rawUrl.startsWith("https://wa.me/") && !rawUrl.includes("XXX")) {
+    return {
+      type: "wa_redirect",
+      url: rawUrl.replace(
+        /^https:\/\/wa\.me\/[^?]+/,
+        `https://wa.me/${waNumber}`,
+      ),
+    };
+  }
   return {
     type: "wa_redirect",
-    url: isCleanUrl ? rawUrl : buildWaRedirectUrl(),
+    url: buildWaRedirectUrl(),
   };
 }
 

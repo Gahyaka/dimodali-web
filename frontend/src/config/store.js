@@ -1,11 +1,14 @@
 const rawWaNumber =
-  import.meta.env.VITE_UMKM_WA_NUMBER || "6285946404733";
-const cleanWaNumber = String(rawWaNumber).replace(/\D/g, "");
+  import.meta.env.VITE_UMKM_WA_NUMBER || "6285235234052";
+const digitsOnly = String(rawWaNumber).replace(/\D/g, "");
+const cleanWaNumber = digitsOnly.startsWith("0")
+  ? `62${digitsOnly.slice(1)}`
+  : digitsOnly;
 
 function formatDisplayPhone(num) {
   if (num.startsWith("62")) {
-    const local = `0${num.slice(2)}`;
-    return local.replace(/(\d{4})(\d{4})(\d+)/, "$1-$2-$3");
+    const rest = num.slice(2);
+    return `+62 ${rest.replace(/^(\d{3})(\d{4})(\d+)$/, "$1-$2-$3")}`;
   }
   return num;
 }

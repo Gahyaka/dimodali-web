@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, RotateCcw, Send } from "lucide-react";
+import { ArrowUpRight, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import mascot from "../../assets/ai-mascot.png";
 import MessageBubble from "./MessageBubble";
 
-const WELCOME_MESSAGE =
-  "Halo! Selamat datang di Toko Roti DimoDali (Minggir, Sleman).\n" +
-  "Saya asisten virtual DimoDali yang siap membantu rekomendasikan pilihan roti & kue dari katalog produk, menghitung estimasi paket Snack Box sesuai budget, serta menjelaskan aturan Pre-Order (PO) & DP.\n\n" +
-  "Silakan pilih contoh pertanyaan cepat atau ketik pertanyaanmu di bawah ya!";
+const WELCOME_HIGHLIGHTS = [
+  "Rekomendasi roti, kue, & menu favorit dari katalog resmi",
+  "Estimasi paket Snack Box sesuai budget & jumlah box",
+  "Aturan Pre-Order (PO), DP, & daya simpan produk",
+  "Jam buka, lokasi toko, & metode pembayaran",
+];
 
 export default function ChatWindow({
   messages,
@@ -79,26 +81,65 @@ export default function ChatWindow({
         className="flex-1 space-y-3.5 overflow-y-auto bg-[#FFF8EE]/50 p-4 sm:p-6"
       >
         {/* Welcome Message Statis (0 Token LLM) */}
-        <MessageBubble role="assistant">{WELCOME_MESSAGE}</MessageBubble>
-
-        {/* Quick Prompts khusus Mobile di dalam layar chat jika belum ada pesan */}
-        {messages.length === 0 && quickPrompts.length > 0 && (
-          <div className="space-y-1.5 pt-1 lg:hidden">
-            <p className="text-[11px] font-semibold text-muted">
-              Contoh pertanyaan cepat:
+        <MessageBubble role="assistant">
+          <div className="space-y-2 whitespace-normal">
+            <p className="font-bold text-[#2B2219]">
+              Halo! Selamat datang di Toko Roti DimoDali 👋
             </p>
-            <div className="flex flex-wrap gap-2">
-              {quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  disabled={isSending}
-                  onClick={() => onSend(prompt)}
-                  className="rounded-xl border border-border-warm bg-white px-3 py-2 text-left text-xs font-medium text-brown transition-colors hover:border-brown/50 hover:bg-[#F7EBDB] disabled:opacity-50"
-                >
-                  {prompt}
-                </button>
+            <p>
+              Saya asisten virtual DimoDali yang siap membantu menjawab
+              pertanyaanmu seputar:
+            </p>
+            <ul className="list-disc space-y-1 pl-4 text-espresso/90">
+              {WELCOME_HIGHLIGHTS.map((item) => (
+                <li key={item}>{item}</li>
               ))}
+            </ul>
+            <p className="pt-0.5 text-muted">
+              Pilih salah satu contoh pertanyaan di bawah ini atau ketik
+              langsung pertanyaanmu ya!
+            </p>
+          </div>
+        </MessageBubble>
+
+        {/* Pilihan Contoh Pertanyaan di Awal Chat (Desktop & Mobile) */}
+        {messages.length === 0 && quickPrompts.length > 0 && (
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A4B22]">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Pilihan Contoh Pertanyaan</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {quickPrompts.map((item) => {
+                const isObject = typeof item === "object" && item !== null;
+                const key = isObject ? item.id || item.question : item;
+                const category = isObject ? item.category : null;
+                const question = isObject ? item.question : item;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => onSend(question)}
+                    className="group flex flex-col justify-between rounded-2xl border border-border-warm bg-white px-3.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-brown/50 hover:bg-[#FFFDF9] hover:shadow-xs disabled:opacity-50"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      {category ? (
+                        <span className="inline-flex rounded-full bg-[#FFE7D6] px-2 py-0.5 text-[10px] font-bold text-[#8A4B22]">
+                          {category}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brown" />
+                    </div>
+                    <p className="mt-1.5 text-xs font-medium leading-snug text-espresso">
+                      {question}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

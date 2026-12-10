@@ -5,10 +5,36 @@ import { waLink } from "../config/store";
 import useChatSession from "../hooks/useChatSession";
 
 const QUICK_PROMPTS = [
-  "Rekomendasi snack box 40 orang budget Rp10.000",
-  "Apa saja menu best seller untuk hantaran?",
-  "Kapan batas waktu PO dan aturan DP?",
-  "Menu roti favorit untuk bekal sekolah anak?",
+  {
+    id: "snack-box",
+    category: "Snack Box",
+    question: "Rekomendasi snack box 40 orang budget Rp10.000",
+  },
+  {
+    id: "hantaran",
+    category: "Hantaran",
+    question: "Apa saja menu best seller untuk hantaran?",
+  },
+  {
+    id: "po-dp",
+    category: "Aturan PO & DP",
+    question: "Kapan batas waktu PO dan aturan DP?",
+  },
+  {
+    id: "menu-harian",
+    category: "Menu Harian",
+    question: "Menu roti favorit untuk bekal sekolah anak?",
+  },
+  {
+    id: "info-toko",
+    category: "Info Toko",
+    question: "Jam buka, lokasi toko, dan metode pembayaran apa saja?",
+  },
+  {
+    id: "daya-simpan",
+    category: "Daya Simpan",
+    question: "Berapa lama daya simpan roti dan mille crepes?",
+  },
 ];
 
 export default function ChatAiPage() {
@@ -18,7 +44,7 @@ export default function ChatAiPage() {
     <div className="bg-[#FFF8EE] py-8 sm:py-12">
       <div className="mx-auto max-w-[1312px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Panel Kiri: Intro & Pertanyaan Cepat (Desktop & Ringkasan Mobile) */}
+          {/* Panel Kiri: Intro & Pintasan (Desktop & Ringkasan Mobile) */}
           <aside className="rounded-3xl border border-border-warm bg-white p-5 shadow-2xs sm:p-6 lg:col-span-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE7D6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A4B22]">
               <Sparkles className="h-3 w-3" />
@@ -34,25 +60,41 @@ export default function ChatAiPage() {
               Pre-Order secara instan.
             </p>
 
-            {/* Daftar Contoh Pertanyaan Cepat (Desktop) */}
-            <div className="mt-5 hidden lg:block">
-              <p className="text-xs font-bold text-espresso">
-                Contoh Pertanyaan Cepat:
-              </p>
-              <div className="mt-2.5 flex flex-col gap-2">
-                {QUICK_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={isSending}
-                    onClick={() => send(prompt)}
-                    className="rounded-xl border border-border-warm bg-[#FFF8EE] px-3.5 py-2.5 text-left text-xs font-medium leading-snug text-brown transition-all hover:border-brown/50 hover:bg-[#F7EBDB] disabled:opacity-50"
-                  >
-                    “{prompt}”
-                  </button>
-                ))}
+            {/* Panduan saat awal chat / Daftar Pertanyaan Cepat saat percakapan berlangsung (Desktop) */}
+            {messages.length === 0 ? (
+              <div className="mt-5 hidden rounded-2xl border border-border-warm/80 bg-[#FFF8EE] p-4 lg:block">
+                <p className="text-xs font-bold text-espresso">
+                  Tips Memulai Percakapan
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Klik salah satu pilihan contoh pertanyaan di jendela chat,
+                  atau tulis langsung kebutuhanmu (misalnya jumlah orang, budget
+                  per box, atau jenis acara).
+                </p>
               </div>
-            </div>
+            ) : (
+              <div className="mt-5 hidden lg:block">
+                <p className="text-xs font-bold text-espresso">
+                  Pertanyaan Cepat Lainnya:
+                </p>
+                <div className="mt-2.5 flex flex-col gap-2">
+                  {QUICK_PROMPTS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={isSending}
+                      onClick={() => send(item.question)}
+                      className="rounded-xl border border-border-warm bg-[#FFF8EE] px-3.5 py-2.5 text-left text-xs font-medium leading-snug text-brown transition-all hover:border-brown/50 hover:bg-[#F7EBDB] disabled:opacity-50"
+                    >
+                      <span className="block text-[10px] font-bold uppercase tracking-wide text-[#8A4B22]">
+                        {item.category}
+                      </span>
+                      <span className="mt-0.5 block">“{item.question}”</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Pintasan Aksi Cepat */}
             <div className="mt-5 flex flex-wrap gap-2 border-t border-border-warm/80 pt-4">
