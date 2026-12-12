@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -18,7 +19,17 @@ import RincianPesananPage from "./pages/RincianPesananPage";
 import SnackBoxPage from "./pages/SnackBoxPage";
 
 function AppShell() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) return;
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
   const isOwnerPortal =
     pathname === "/dashboardanalitik" ||
     pathname.startsWith("/dashboardanalitik/");

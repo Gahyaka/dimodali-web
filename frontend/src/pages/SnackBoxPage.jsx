@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Gift,
+  Info,
   Loader2,
   MessageCircle,
   Package,
@@ -412,9 +413,7 @@ export default function SnackBoxPage() {
   // =========================================================================
   const hantaranEligibleItems = useMemo(
     () =>
-      eligibleItems.filter(
-        (item) => item.category === "Roti Manis dan Pastry",
-      ),
+      eligibleItems.filter((item) => item.category === "Roti Manis dan Pastry"),
     [eligibleItems],
   );
 
@@ -652,41 +651,70 @@ export default function SnackBoxPage() {
           </p>
         </div>
 
-        {/* Aturan PO Resmi Comparison Strip */}
-        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-2xl border border-border-warm bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-caramel-deep">
-              Snack Box (Ukuran Kecil)
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-espresso">
-              Untuk arisan, pengajian, &amp; rapat. Minimal{" "}
-              <strong>{minBoxOrder} box</strong>, PO minimal{" "}
-              <strong>H-3</strong>. Tersedia Paket Standar Rp10.000 (A/B/C)
-              atau Custom (+ dus {formatRupiah(packagingFee)}).
-            </p>
+        {/* Panduan Ketentuan PO Resmi (Unified Editorial Panel) */}
+        <aside
+          aria-label="Ketentuan Resmi Pre-Order dan Pemesanan"
+          className="mt-10 rounded-2xl border border-border-warm/80 bg-cream-soft/75 p-5 sm:p-6"
+        >
+          <div className="flex items-center gap-2 border-b border-border-warm/80 pb-3">
+            <Info className="h-4 w-4 shrink-0 text-muted" />
+            <h2 className="font-sans text-sm font-bold text-espresso">
+              Ketentuan Resmi Pre-Order &amp; Pemesanan
+            </h2>
           </div>
-          <div className="rounded-2xl border border-border-warm bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-caramel-deep">
-              Roti Besar / Box Hantaran
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-espresso">
-              Untuk syukuran, oleh-oleh, &amp; hantaran.{" "}
-              <strong>Tanpa minimal order</strong> (bisa 1 item/box), PO minimal{" "}
-              <strong>H-1</strong>. Isi box roti manis{" "}
-              <strong>maks. 10 pcs/box</strong>.
-            </p>
+
+          <div className="grid grid-cols-1 divide-y divide-border-warm/80 pt-4 md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="pb-4 md:pb-0 md:pr-6">
+              <p className="text-xs font-semibold text-espresso">
+                Snack Box (Ukuran Kecil)
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Untuk arisan, pengajian, &amp; rapat. Minimal{" "}
+                <span className="font-semibold text-espresso">
+                  {minBoxOrder} box
+                </span>
+                , PO minimal{" "}
+                <span className="font-semibold text-espresso">H-3</span>.
+                Tersedia Paket Standar Rp10.000 (A/B/C) atau Custom (+ dus{" "}
+                {formatRupiah(packagingFee)}).
+              </p>
+            </div>
+
+            <div className="py-4 md:px-6 md:py-0">
+              <p className="text-xs font-semibold text-espresso">
+                Roti Besar / Box Hantaran
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Untuk syukuran, oleh-oleh, &amp; hantaran.{" "}
+                <span className="font-semibold text-espresso">
+                  Tanpa minimal order
+                </span>{" "}
+                (bisa 1 item/box), PO minimal{" "}
+                <span className="font-semibold text-espresso">H-1</span>. Isi
+                box roti manis{" "}
+                <span className="font-semibold text-espresso">
+                  maks. 10 pcs/box
+                </span>
+                .
+              </p>
+            </div>
+
+            <div className="pt-4 md:pl-6 md:pt-0">
+              <p className="text-xs font-semibold text-espresso">
+                Ketentuan Umum &amp; DP
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Pemesanan reguler minimal{" "}
+                <span className="font-semibold text-espresso">H-1</span>.
+                Transaksi dengan total minimal{" "}
+                <span className="font-semibold text-espresso">Rp1.000.000</span>{" "}
+                wajib{" "}
+                <span className="font-semibold text-espresso">DP 50%</span> saat
+                konfirmasi WhatsApp.
+              </p>
+            </div>
           </div>
-          <div className="rounded-2xl border border-border-warm bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-caramel-deep">
-              Ketentuan Umum &amp; DP
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-espresso">
-              Pemesanan reguler minimal <strong>H-1</strong>. Transaksi dengan
-              total minimal <strong>Rp1.000.000</strong> wajib{" "}
-              <strong>DP 50%</strong> saat konfirmasi WhatsApp.
-            </p>
-          </div>
-        </div>
+        </aside>
 
         {/* Mode Switcher Tabs */}
         <div
@@ -1295,7 +1323,8 @@ export default function SnackBoxPage() {
             <div className="min-w-0 space-y-4 lg:col-span-7">
               <div className="grid grid-cols-1 gap-4">
                 {standardPackages.map((pkg) => {
-                  const isSelected = selectedStandardPkg?.item_id === pkg.item_id;
+                  const isSelected =
+                    selectedStandardPkg?.item_id === pkg.item_id;
                   return (
                     <button
                       key={pkg.item_id}
@@ -1694,7 +1723,9 @@ export default function SnackBoxPage() {
                     <div
                       key={item.item_id}
                       className={`flex flex-col gap-3 p-3.5 transition-colors sm:flex-row sm:items-center sm:px-5 sm:py-4 ${
-                        active ? "bg-cream-soft/80" : "bg-white hover:bg-cream/50"
+                        active
+                          ? "bg-cream-soft/80"
+                          : "bg-white hover:bg-cream/50"
                       }`}
                     >
                       <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
@@ -1715,7 +1746,9 @@ export default function SnackBoxPage() {
                           </p>
                           <p className="mt-1 hidden text-xs font-bold tabular-nums text-brown sm:block">
                             {formatRupiah(item.price_per_unit)}{" "}
-                            <span className="font-normal text-muted">/ pcs</span>
+                            <span className="font-normal text-muted">
+                              / pcs
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -1761,7 +1794,8 @@ export default function SnackBoxPage() {
                   Ringkasan Box Hantaran
                 </h2>
                 <p className="mt-0.5 text-xs text-muted">
-                  Roti Manis Aneka Rasa · Maksimal 10 pcs/box ({hantaranTotalPcsPerBox}/10 pcs)
+                  Roti Manis Aneka Rasa · Maksimal 10 pcs/box (
+                  {hantaranTotalPcsPerBox}/10 pcs)
                 </p>
 
                 <div className="mt-4 space-y-2.5 text-xs sm:text-sm">
@@ -1894,7 +1928,10 @@ export default function SnackBoxPage() {
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   Untuk roti/kue besar lainnya (Bolen Pisang, Marmer Cake, Ketan
                   Hitam), pesan langsung di{" "}
-                  <Link to="/menu" className="font-semibold text-brown underline">
+                  <Link
+                    to="/menu"
+                    className="font-semibold text-brown underline"
+                  >
                     Katalog Produk
                   </Link>{" "}
                   (tanpa minimal order, PO H-1).
