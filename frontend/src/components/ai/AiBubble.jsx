@@ -15,12 +15,20 @@ export default function AiBubble({ to = "/chat-ai", label = "Tanya AI" }) {
     return null;
   }
 
+  const isSnackBoxPage =
+    pathname === "/snack-box" || pathname.startsWith("/snack-box/");
+
   return (
-    <div className="fixed bottom-5 right-4 z-30 sm:bottom-6 sm:right-6">
+    <div
+      className={`fixed right-3 z-30 sm:right-6 ${
+        isSnackBoxPage ? "bottom-24 lg:bottom-6" : "bottom-4 sm:bottom-6"
+      }`}
+    >
       <Link
         to={to}
+        title={label}
         aria-label="Tanya DimoDali AI"
-        className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#5A3A25] py-2 pl-2.5 pr-4 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-brown-dark"
+        className="group inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#5A3A25] text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-brown-dark sm:h-auto sm:w-auto sm:gap-2.5 sm:py-2 sm:pl-2.5 sm:pr-4"
       >
         <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE7D6] p-0.5">
           <img
@@ -32,7 +40,7 @@ export default function AiBubble({ to = "/chat-ai", label = "Tanya AI" }) {
             <Plus className="h-2.5 w-2.5 stroke-[3]" />
           </span>
         </span>
-        <span className="text-xs font-semibold tracking-wide sm:text-sm">
+        <span className="hidden text-xs font-semibold tracking-wide sm:inline sm:text-sm">
           {label}
         </span>
       </Link>
