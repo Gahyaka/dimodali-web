@@ -72,13 +72,21 @@ function enrichSources(rawSources) {
   try {
     productMap = getProductMap();
   } catch {
-    return rawSources;
+    return [];
   }
 
-  return rawSources.map((src) => {
+  // Saring hanya dokumen yang benar-benar merupakan produk resmi katalog (punya harga > 0),
+  // sehingga dokumen aturan/profil toko dari RAG tidak tampil sebagai kartu produk Rp0.
+  return rawSources.reduce((acc, src) => {
     const matched = src?.item_id ? productMap.get(src.item_id) : null;
-    if (!matched) return src;
-    return {
+    if (!matched) return acc;
+
+    const hasValidPrice =
+      Number(matched.price_per_unit || 0) > 0 ||
+      Number(matched.price_per_box || 0) > 0;
+    if (!hasValidPrice) return acc;
+
+    acc.push({
       ...src,
       item_id: matched.item_id,
       name: matched.name,
@@ -93,8 +101,10 @@ function enrichSources(rawSources) {
       is_snackbox_eligible: Boolean(matched.is_snackbox_eligible),
       is_best_seller: Boolean(matched.is_best_seller),
       image_url: matched.image_url || "",
-    };
-  });
+      fallback_image_url: matched.fallback_image_url || "",
+    });
+    return acc;
+  }, []);
 }
 
 async function persistChatLogSafe({
