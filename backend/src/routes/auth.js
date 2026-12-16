@@ -2,6 +2,7 @@ const express = require("express");
 const { z } = require("zod");
 const {
   getOwnerCredentials,
+  isOwnerAuthConfigured,
   safeCompare,
   signOwnerToken,
   requireOwnerAuth,
@@ -25,6 +26,15 @@ const loginSchema = z.object({
 
 // POST /api/v1/auth/login
 router.post("/login", (req, res) => {
+  if (!isOwnerAuthConfigured()) {
+    return sendError(
+      res,
+      503,
+      "OWNER_AUTH_NOT_CONFIGURED",
+      "Autentikasi portal pemilik belum dikonfigurasi pada server.",
+    );
+  }
+
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     return sendError(
@@ -41,10 +51,8 @@ router.post("/login", (req, res) => {
   const normalizedId = identifier.toLowerCase();
 
   const isUserMatch =
-    safeCompare(normalizedId, creds.email) ||
-    safeCompare(normalizedId, creds.username) ||
-    safeCompare(normalizedId, "admin") ||
-    safeCompare(normalizedId, "owner");
+    (Boolean(creds.email) && safeCompare(normalizedId, creds.email)) ||
+    (Boolean(creds.username) && safeCompare(normalizedId, creds.username));
 
   const isPasswordMatch = safeCompare(password, creds.password);
 

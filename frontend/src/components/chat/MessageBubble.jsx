@@ -15,6 +15,12 @@ export default function MessageBubble({
 }) {
   const { addSingleItem } = useCart();
   const isUser = role === "user";
+  const productSources = Array.isArray(sources)
+    ? sources.filter((item) => {
+        const { unitPrice } = resolveProductPricing(item);
+        return Boolean(item?.item_id) && Number(unitPrice) > 0;
+      })
+    : [];
 
   if (isUser) {
     return (
@@ -56,13 +62,13 @@ export default function MessageBubble({
         </div>
 
         {/* Kartu Produk Terkait dari RAG ChromaDB */}
-        {Array.isArray(sources) && sources.length > 0 && (
+        {productSources.length > 0 && (
           <div className="mt-3 space-y-2 border-t border-border-warm/70 pt-3">
             <p className="text-[11px] font-semibold text-muted">
               Menu terkait di katalog resmi:
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {sources.slice(0, 4).map((item) => {
+              {productSources.slice(0, 4).map((item) => {
                 const { unitPrice, unitLabel } = resolveProductPricing(item);
                 return (
                   <div
@@ -72,6 +78,7 @@ export default function MessageBubble({
                     <div className="h-12 w-12 shrink-0">
                       <ProductImage
                         src={item.image_url}
+                        fallbackSrc={item.fallback_image_url}
                         alt={item.name}
                         label={item.category}
                         className="h-full w-full !rounded-lg"

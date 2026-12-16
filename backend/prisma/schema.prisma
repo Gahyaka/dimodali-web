@@ -79,5 +79,3 @@ model StoreReview {
   @@index([created_at(sort: Desc)])
   @@map("store_reviews")
 }
-
-

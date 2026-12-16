@@ -344,11 +344,6 @@ router.post("/", async (req, res, next) => {
         }
 
         requiredPoDays = Math.max(requiredPoDays, product.po_days || 1);
-      if (product.category === "Paket Snack Box") {
-        hasSnackboxInSingleItems = true;
-      } else {
-        hasRegularInSingleItems = true;
-      }
 
         const itemCostPerBox = product.price_per_unit * content.qty_per_box;
         itemsCostPerBox += itemCostPerBox;
@@ -551,9 +546,12 @@ router.post("/", async (req, res, next) => {
     });
 
     // 5. Bangun tautan WhatsApp (wa.me)
-    const waNumber = (
-      process.env.ADMIN_WHATSAPP_NUMBER || "6281234567890"
+    const waDigits = (
+      process.env.ADMIN_WHATSAPP_NUMBER || "6285235234052"
     ).replace(/\D/g, "");
+    const waNumber = waDigits.startsWith("0")
+      ? `62${waDigits.slice(1)}`
+      : waDigits;
     const waMessage = buildWhatsappMessage({
       orderCode: savedOrder.order_code,
       pickupDate: pickup_date,
