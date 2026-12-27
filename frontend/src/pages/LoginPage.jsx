@@ -130,7 +130,6 @@ export default function LoginPage({ onLoginSuccess }) {
                 autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="owner@dimodalibakery.id"
                 disabled={loading}
                 required
                 className="mt-1.5 w-full rounded-xl border border-border-warm bg-[#FFF8EE]/60 px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/60 focus:border-brown focus:bg-white focus:outline-none"
@@ -152,7 +151,6 @@ export default function LoginPage({ onLoginSuccess }) {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   disabled={loading}
                   required
                   className="w-full rounded-xl border border-border-warm bg-[#FFF8EE]/60 py-2.5 pl-3.5 pr-10 text-sm text-espresso placeholder:text-muted/60 focus:border-brown focus:bg-white focus:outline-none"
